@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS rooms (
+  id TEXT PRIMARY KEY,
+  join_code TEXT UNIQUE NOT NULL,
+  status TEXT DEFAULT 'closed'
+);
+
+CREATE TABLE IF NOT EXISTS answers (
+  id TEXT PRIMARY KEY,
+  room_id TEXT REFERENCES rooms(id),
+  player_name TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
