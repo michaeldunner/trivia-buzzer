@@ -13,6 +13,13 @@
 	"upload_source_maps": true,
 	"compatibility_flags": [
 		"nodejs_compat"
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "trivia-buzzer-db",
+			"database_id": "5b83774e-cca9-49c2-918c-48a5aa79d00b"
+		}
 	]
 	/**
 	 * Smart Placement
