@@ -108,6 +108,10 @@ export default {
 				.bind('closed', room.id)
 				.run();
 
+			await env.DB.prepare('UPDATE rooms SET status = ?, last_activity_at = CURRENT_TIMESTAMP WHERE id = ?')
+				.bind('closed', room.id)
+				.run();
+
 			return json({ success: true });
 		}
 
@@ -192,19 +196,20 @@ export default {
 
 			if (!room) return json({ error: 'Room not found' }, 404);
 
-			if (room.status === 'open') {
-				const staleMinutes = 5;
-				await env.DB.prepare(`
-					UPDATE rooms SET status = 'ended'
-					WHERE id = ? 
-					AND last_activity_at < datetime('now', '-${staleMinutes} minutes')
-				`).bind(room.id).run();
+			// Auto-close if inactive for 5 minutes regardless of buzzer state
+			await env.DB.prepare(`
+				UPDATE rooms SET status = 'ended'
+				WHERE id = ?
+				AND status != 'ended'
+				AND last_activity_at < datetime('now', '-5 minutes')
+			`).bind(room.id).run();
 
-				// Re-fetch room after potential auto-close
-				room = await env.DB.prepare('SELECT id, status FROM rooms WHERE join_code = ?')
-					.bind(join_code.toUpperCase())
-					.first<{ id: string; status: string }>();
-			}
+			// Re-fetch after potential auto-close
+			room = await env.DB.prepare(
+				'SELECT id, status FROM rooms WHERE join_code = ?'
+			)
+				.bind(join_code.toUpperCase())
+				.first<{ id: string; status: string }>();
 
 			if (!room) {
 				return json({ error: 'Room not found' }, 404);
